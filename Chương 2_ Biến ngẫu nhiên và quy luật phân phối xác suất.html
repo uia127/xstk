@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chương 2: Biến ngẫu nhiên và quy luật phân phối xác suất</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{--bg:#f3f6fb;--grid:#dde5f1;--card:#fff;--ink:#14233c;--mute:#55657f;--line:#c9d4e6;--acc:#1f4fd8;--acc2:#e6edff;--warn:#b4530a;
+--sans:"Be Vietnam Pro",system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--grid:#1a2438;--card:#162038;--ink:#e6ecf8;--mute:#9aa9c4;--line:#2b3a58;--acc:#7ea2ff;--acc2:#1d2b52;--warn:#f0a35e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1626;--grid:#1a2438;--card:#162038;--ink:#e6ecf8;--mute:#9aa9c4;--line:#2b3a58;--acc:#7ea2ff;--acc2:#1d2b52;--warn:#f0a35e;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background-color:var(--bg);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{max-width:860px;margin:0 auto;padding:48px 20px 20px}
+h1{font:600 clamp(28px,6vw,44px)/1.15 var(--serif);margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0;max-width:60ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{max-width:860px;margin:0 auto;padding:8px 20px;display:flex;gap:6px;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mute);padding:6px 12px;border-radius:8px;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--acc2);color:var(--acc);outline:none}
+main{max-width:860px;margin:0 auto;padding:12px 20px 64px}
+section{margin-top:36px}
+h2{font:600 26px/1.25 var(--serif);margin:0 0 14px;padding-left:12px;border-left:4px solid var(--acc)}
+h3{font-size:16px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.f{font:italic 1.08em/1.6 var(--serif)}
+.big{font:italic 1.2em var(--serif);text-align:center;padding:6px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;font-size:15px}
+th{background:var(--acc2);color:var(--ink);font-weight:700}
+ul{margin:6px 0;padding-left:22px}li{margin:3px 0}
+.note{border-left:4px solid var(--warn);padding:8px 14px;background:var(--card);border-radius:0 8px 8px 0;font-size:14px;color:var(--mute);margin:12px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.calc label{display:inline-flex;flex-direction:column;font-size:13px;color:var(--mute);margin:0 10px 10px 0}
+.calc input{width:88px;padding:7px 8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.calc input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.res{font:600 1.1em var(--serif);margin-top:6px}
+.res small{display:block;font:400 13px var(--sans);color:var(--mute)}
+button.theme{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:8px 14px;font:500 14px var(--sans);cursor:pointer}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>Chương 2: Biến ngẫu nhiên và quy luật phân phối xác suất</h1>
+<p class="sub">Tóm tắt lý thuyết từ giáo trình và slide, kèm máy tính xác suất chuẩn để làm bài trắc nghiệm.</p>
+</header>
+<nav><div>
+<a href="#bang">Bảng phân phối</a><a href="#hamphanbo">Hàm phân bố &amp; mật độ</a><a href="#thamso">Tham số đặc trưng</a><a href="#nhithuc">Nhị thức</a><a href="#chuan">Phân phối chuẩn</a><a href="#tinh">Tính nhanh</a>
+</div></nav>
+<main>
+
+<section id="bang">
+<h2>1. Bảng phân phối (BNN rời rạc)</h2>
+<div class="card scroll"><table style="min-width:360px"><tr><th>X</th><td>x₁</td><td>x₂</td><td>…</td><td>xₙ</td></tr><tr><th>P</th><td>p₁</td><td>p₂</td><td>…</td><td>pₙ</td></tr></table>
+<p style="margin:12px 0 0">Điều kiện: <span class="f">pᵢ = P(X = xᵢ) &gt; 0</span> và <span class="f">Σ pᵢ = 1</span>. Dùng điều kiện tổng bằng 1 để tìm tham số chưa biết (như a, b ở bài 2.2.1).</p></div>
+</section>
+
+<section id="hamphanbo">
+<h2>2. Hàm phân bố và hàm mật độ</h2>
+<div class="row">
+<div class="card"><h3 style="margin-top:0">Hàm phân bố F(x)</h3>
+<p class="f">F(x) = P(X &lt; x)</p>
+<ul><li>Rời rạc: F(x) = Σ pᵢ với các xᵢ &lt; x</li><li class="f">P(a ≤ X &lt; b) = F(b) − F(a)</li></ul></div>
+<div class="card"><h3 style="margin-top:0">Hàm mật độ f(x) (liên tục)</h3>
+<ul><li class="f">f(x) ≥ 0</li><li class="f">∫ f(x)dx = 1 (từ −∞ đến +∞)</li><li class="f">F(x) = ∫ f(t)dt (từ −∞ đến x)</li><li class="f">P(a &lt; X &lt; b) = ∫ f(x)dx (từ a đến b)</li><li class="f">f(x) = F′(x)</li></ul></div>
+</div>
+<div class="note">Ảnh sách hơi mờ ở chỗ định nghĩa F(x): bạn đối chiếu lại dấu &lt; hay ≤ với giáo trình của lớp.</div>
+</section>
+
+<section id="thamso">
+<h2>3. Tham số đặc trưng</h2>
+<div class="scroll"><table>
+<tr><th>Tham số</th><th>BNN rời rạc</th><th>BNN liên tục</th><th>Ý nghĩa</th></tr>
+<tr><td><b>Kỳ vọng E(X)</b></td><td class="f">Σ xᵢpᵢ</td><td class="f">∫ x·f(x)dx</td><td>Giá trị trung bình, tâm của BNN</td></tr>
+<tr><td><b>Phương sai V(X)</b></td><td class="f">Σ xᵢ²pᵢ − (E(X))²</td><td class="f">∫ x²f(x)dx − (E(X))²</td><td>Độ phân tán quanh kỳ vọng</td></tr>
+<tr><td><b>Độ lệch chuẩn</b></td><td colspan="2" class="f">σₓ = √V(X)</td><td>Cùng đơn vị với X</td></tr>
+<tr><td><b>Mốt m₀</b></td><td>xₖ = m₀ khi pₖ = max(p₁, p₂, …)</td><td>x₀ = m₀ khi f(x₀) = max f(x)</td><td>Giá trị có khả năng xảy ra cao nhất, có thể có nhiều mốt</td></tr>
+<tr><td><b>Trung vị m_d</b></td><td>P(X ≥ xᵢ) ≥ 1/2 và P(X ≤ xᵢ) ≥ 1/2. Lấy giá trị đầu tiên có xác suất cộng dồn ≥ 0,5</td><td class="f">∫ f(x)dx = 0,5 (từ −∞ đến m_d)</td><td>Chia tập giá trị thành 2 phần có xác suất bằng nhau</td></tr>
+</table></div>
+<div class="row">
+<div class="card"><h3 style="margin-top:0">Tính chất kỳ vọng</h3><ul class="f"><li>E(C) = C</li><li>E(aX + bY) = aE(X) + bE(Y)</li><li>X, Y độc lập: E(XY) = E(X)·E(Y)</li></ul></div>
+<div class="card"><h3 style="margin-top:0">Tính chất phương sai</h3><ul class="f"><li>V(C) = 0</li><li>V(aX) = a²V(X)</li><li>V(X + C) = V(X)</li><li>X, Y độc lập: V(X + Y) = V(X) + V(Y)</li></ul></div>
+</div>
+<p class="big">V(X) = E[(X − E(X))²] = E(X²) − (E(X))²</p>
+</section>
+
+<section id="nhithuc">
+<h2>4. Phân phối nhị thức X ~ B(n, p)</h2>
+<div class="card">
+<p class="big">P(X = k) = Cₙᵏ · pᵏ · (1 − p)ⁿ⁻ᵏ, k = 0, 1, …, n</p>
+<ul class="f"><li>E(X) = np</li><li>V(X) = np(1 − p)</li><li>(n + 1)p − 1 ≤ m₀ ≤ (n + 1)p</li></ul>
+<p style="margin:8px 0 0">Khi n lớn thì m₀ ≈ E(X) = np.</p></div>
+</section>
+
+<section id="chuan">
+<h2>5. Phân phối chuẩn X ~ N(μ, σ²)</h2>
+<div class="card">
+<p class="big">f(x) = 1/(σ√(2π)) · e<sup>−(x−μ)²/(2σ²)</sup>, σ &gt; 0</p>
+<ul class="f"><li>E(X) = m_d = m₀ = μ</li><li>V(X) = σ²</li></ul></div>
+<div class="row">
+<div class="card"><h3 style="margin-top:0">Chuẩn tắc Z ~ N(0; 1)</h3>
+<p class="f">φ(x) = 1/√(2π) · e<sup>−x²/2</sup></p>
+<p class="f">Hàm Laplace: Φ₀(x) = 1/√(2π) ∫ e<sup>−t²/2</sup>dt (từ 0 đến x)</p>
+<ul class="f"><li>Φ₀(0) = 0</li><li>Φ₀(−x) = −Φ₀(x) (hàm lẻ)</li><li>Φ₀(x) ≈ 0,5 với mọi x ≥ 4</li></ul></div>
+<div class="card"><h3 style="margin-top:0">Xác suất trên một khoảng</h3>
+<p>Nếu X ~ N(μ, σ²) thì Z = (X − μ)/σ ~ N(0; 1), nên:</p>
+<p class="f">P(a &lt; X &lt; b) = Φ₀((b − μ)/σ) − Φ₀((a − μ)/σ)</p>
+<p class="f">P(|X − μ| &lt; ε) = 2Φ₀(ε/σ), ε &gt; 0</p></div>
+</div>
+<h3>Giá trị tới hạn chuẩn zₐ: P(Z &gt; zₐ) = α</h3>
+<div class="scroll"><table style="min-width:360px"><tr><th>α</th><td>0,10</td><td>0,05</td><td>0,025</td><td>0,01</td></tr><tr><th>zₐ</th><td>1,282</td><td>1,645</td><td>1,960</td><td>2,326</td></tr></table></div>
+<p style="color:var(--mute);font-size:14px">zₐ còn được kí hiệu là uₐ.</p>
+</section>
+
+<section id="tinh">
+<h2>6. Máy tính xác suất chuẩn</h2>
+<div class="card calc">
+<p style="margin-top:0">Nhập μ, σ và khoảng (a, b). Để trống a hoặc b nghĩa là −∞ hoặc +∞.</p>
+<label>μ<input id="mu" type="number" step="any" value="0"></label>
+<label>σ<input id="sg" type="number" step="any" value="1"></label>
+<label>a<input id="a" type="number" step="any" value="-1"></label>
+<label>b<input id="b" type="number" step="any" value="1"></label>
+<div class="res" id="out"></div>
+</div>
+<div class="note">Kết quả dùng công thức xấp xỉ hàm sai số, độ chính xác khoảng 7 chữ số thập phân. Đáp án bài tập thường làm tròn theo bảng Laplace trong sách.</div>
+</section>
+</main>
+<button class="theme" id="th" type="button" aria-label="Đổi giao diện sáng hoặc tối">Sáng / Tối</button>
+<script>
+function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+0.3275911*x);
+var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+function phi0(z){if(z===Infinity)return .5;if(z===-Infinity)return -.5;return .5*erf(z/Math.SQRT2)}
+function calc(){
+var mu=parseFloat(mu_.value),sg=parseFloat(sg_.value),out=document.getElementById("out");
+var av=a_.value.trim(),bv=b_.value.trim();
+var a=av===""?-Infinity:parseFloat(av),b=bv===""?Infinity:parseFloat(bv);
+if(isNaN(mu)||isNaN(sg)||sg<=0||isNaN(a)||isNaN(b)){out.textContent="Nhập μ, σ &gt; 0 và khoảng hợp lệ.";return}
+if(a>b){out.textContent="Cần a ≤ b.";return}
+var za=(a-mu)/sg,zb=(b-mu)/sg,p=phi0(zb)-phi0(za);
+var f=function(z){return isFinite(z)?z.toFixed(3).replace(".",","):(z<0?"−∞":"+∞")};
+out.innerHTML="P("+(av===""?"X":av)+" &lt; X &lt; "+(bv===""?"∞":bv)+") ≈ "+p.toFixed(4).replace(".",",")+
+"<small>Φ₀("+f(zb)+") − Φ₀("+f(za)+") = "+phi0(zb).toFixed(4).replace(".",",")+" − "+phi0(za).toFixed(4).replace(".",",")+"</small>"}
+var mu_=document.getElementById("mu"),sg_=document.getElementById("sg"),a_=document.getElementById("a"),b_=document.getElementById("b");
+[mu_,sg_,a_,b_].forEach(function(e){e.addEventListener("input",calc)});calc();
+document.getElementById("th").addEventListener("click",function(){
+var r=document.documentElement,dark=r.getAttribute("data-theme")?r.getAttribute("data-theme")==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+r.setAttribute("data-theme",dark?"light":"dark")});
+</script>
+</body>
+</html>
